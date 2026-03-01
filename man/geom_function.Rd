@@ -11,6 +11,7 @@ geom_function(
   stat = "function",
   position = "identity",
   ...,
+  fun = NULL,
   arrow = NULL,
   arrow.fill = NULL,
   lineend = "butt",
@@ -96,6 +97,11 @@ which parameters it can accept.
 \link[=draw_key]{key glyphs}, to change the display of the layer in the legend.
 }}
 
+\item{fun}{Function to use. Either 1) an anonymous function in the base or
+rlang formula syntax (see \code{\link[rlang:as_function]{rlang::as_function()}})
+or 2) a quoted or character name referencing a function; see examples. Must
+be vectorised.}
+
 \item{arrow}{Arrow specification. Can be created by \code{\link[grid:arrow]{grid::arrow()}} or \code{NULL} to not draw
 an arrow.}
 
@@ -135,11 +141,6 @@ give the geom as \code{"point"}.
 \item For more information and other ways to specify the geom, see the
 \link[=layer_geoms]{layer geom} documentation.
 }}
-
-\item{fun}{Function to use. Either 1) an anonymous function in the base or
-rlang formula syntax (see \code{\link[rlang:as_function]{rlang::as_function()}})
-or 2) a quoted or character name referencing a function; see examples. Must
-be vectorised.}
 
 \item{xlim}{Optionally, specify the range of the function.}
 

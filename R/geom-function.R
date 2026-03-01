@@ -4,7 +4,8 @@
 #' @export
 #' @include geom-path.R
 GeomFunction <- ggproto("GeomFunction", GeomPath,
-  draw_panel = function(self, data, panel_params, coord, arrow = NULL, arrow.fill = NULL,
+  draw_panel = function(self, data, panel_params, coord, fun = NULL,
+                        arrow = NULL, arrow.fill = NULL,
                         lineend = "butt", linejoin = "round", linemitre = 10,
                         na.rm = FALSE) {
     groups <- unique0(data$group)
@@ -29,7 +30,7 @@ GeomFunction <- ggproto("GeomFunction", GeomPath,
 #' drawn (by default) with a line.
 #'
 #' @aesthetics GeomFunction
-#' @param data Ignored by `stat_function()`, do not use.
+#' @param data Ignored by `stat_function()`, do not use. XXX should not be ignored, rather it should be incorporated
 #' @inheritParams shared_layer_parameters
 #' @examples
 #'
@@ -84,5 +85,8 @@ GeomFunction <- ggproto("GeomFunction", GeomPath,
 #' @export
 geom_function <- make_constructor(
   GeomFunction, stat = "function",
-  checks = exprs(data <- data %||% ensure_nonempty_data)
+  checks = exprs(
+    mapping <- derive_mapping(mapping, fun, call_match()$fun),
+    data <- ensure_mapping_data(data, mapping)
+  )
 )

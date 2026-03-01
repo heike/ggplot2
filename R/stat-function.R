@@ -4,7 +4,7 @@
 #' @export
 StatFunction <- ggproto(
   "StatFunction", Stat,
-  default_aes = aes(x, y), # mapping derived from fun
+  default_aes = aes(x = NULL, y = NULL), # mapping derived from fun
 
   compute_group = function(data, scales, fun, xlim = NULL, n = 101, args = list()) {
  #   browser()

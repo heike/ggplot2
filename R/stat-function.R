@@ -4,10 +4,10 @@
 #' @export
 StatFunction <- ggproto(
   "StatFunction", Stat,
-  default_aes = aes(x = NULL, y = NULL), # mapping derived from function fun
+  default_aes = aes(x, y), # mapping derived from fun
 
   compute_group = function(data, scales, fun, xlim = NULL, n = 101, args = list()) {
-    browser()
+ #   browser()
     if (is.null(scales$x)) {
       range <- xlim %||% c(0, 1)
       xseq <- seq(range[1], range[2], length.out = n)
@@ -64,22 +64,27 @@ stat_function <- make_constructor(
 derive_mapping <- function(mapping, fun, fun_name) {
 
   if (is.null(mapping)) mapping <- aes()
+
+  if (is_formula(fun)) fun_name <- f_rhs(fun)
+
   if (is.null(mapping$x)) {
+    fun <- as_function(fun)
     if (is_function(fun)) {
       # is function a primitive function?
       if(is.primitive(fun)) qu_x <- expr(x) # use default "x"
-      else qu_x <- expr( !!fn_fmls_syms(fun)[[1]])
-    }
-    if (is_formula(fun)) {
-      qu_x <- expr(x) # use default "x"
+      else {
+        formals <- setdiff(fn_fmls_names(fun), "...") # don't use ...
+        if (length(formals) == 0) formals <- "x" # fall back to default
+        qu_x <- expr( !!sym(formals[1]))
+      }
     }
     mapping$x <- qu_x
   }
   if (is.null(mapping$y)) {
-    if (is_formula(fun_name)) qu_y <- expr(y) # use default "y"
     qu_y <- expr( !!fun_name)
     mapping$y <- qu_y
   }
+  print(mapping)
   mapping
 }
 
@@ -97,10 +102,7 @@ ensure_mapping_data <- function(data, mapping) {
 
   if (empty(data)) {
     # set up the data
-    # ensure default limits for x to be c(0,1)
-    data <- data_frame0( x  = c(0,1), y = 1, .group = 1, .size = 2)
-    names(data)[1:2] <- c( x_map, y_map)
-    return(data)
+    data <- data_frame0(.group = 1, .size = 2)
   }
 
   if (is.null(data[[x_map]])) data[[x_map]] <- seq(0,1, length.out = nrow(data))
